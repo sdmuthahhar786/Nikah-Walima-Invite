@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Wedding Invitation | Nikah &amp; Walima — January 2027</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Floating Ambient Petals / Shimmer Canvas -->
+    <canvas id="shimmer-canvas" aria-hidden="true"></canvas>
+    <!-- CURTAIN OPENING COVER SCREEN -->
+    <div id="curtain-overlay" class="curtain-overlay" role="button" tabindex="0" aria-label="Tap to open wedding invitation">
+      <div class="curtain-panel curtain-left">
+        <div class="curtain-border-left"></div>
+      </div>
+      <div class="curtain-panel curtain-right">
+        <div class="curtain-border-right"></div>
+      </div>
+      <div class="cover-centerpiece" id="cover-centerpiece">
+        <p class="cover-bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+        <p class="cover-subtitle">Wedding Invitation</p>
+        <div class="seal-wrapper">
+          <img src="assets/wax-seal.png" alt="Rose Gold Wax Seal" class="wax-seal-img" />
+          <div class="seal-monogram">
+            <span>21</span>
+            <small>JAN</small>
+          </div>
+        </div>
+        <p class="cover-names">Only Daughter of<br />
+<span class="cover-names">Late Syed Mazharuddin</span><br />
+          <span class="amp">&amp;</span>
+          <br />Mohammad Riyaz Ahmed
+        </p>
+        <div class="tap-prompt">
+          <span class="pulse-dot"></span>
+          <span>Tap to Open Invitation</span>
+        </div>
+      </div>
+    </div>
+    <!-- SCROLLABLE PORTRAIT INVITATION SLIPS -->
+    <main id="invitation-container" class="invitation-container" aria-hidden="true">
+      <!-- SLIP 1: Bismillah, Ayah & Formal Opening -->
+      <section class="slip" data-slip="1">
+        <div class="card-frame">
+          <img src="assets/corner-ornament.png" alt="" class="corner top-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner top-right" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-right" />
+          <div class="card-inner">
+            <p class="arabic-bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+            <p class="transliteration">In the name of Allah, the Most Gracious & the Most Merciful</p>
+            <img src="assets/divider.png" alt="" class="ornament-divider" />
+            <blockquote class="quran-ayah">
+              <p class="arabic-ayah" lang="ar" dir="rtl"> وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً </p>
+              <p class="english-ayah"> &ldquo;And of His signs is that He created for you from yourselves mates that you may find tranquility in them; and He placed between you affection and mercy.&rdquo; </p>
+              <cite>&mdash; Surah Ar-Rum (30:21)</cite>
+            </blockquote>
+            <img src="assets/divider.png" alt="" class="ornament-divider" />
+            <p class="cordial-intro"> With the grace of Almighty Allah and the blessings of our elders, <br /> Mrs & Mr Late Syed Mazharuddin cordially invite you and your family to grace the auspicious occasion of the Nikah Ceremony of </p>
+            <div class="scroll-cue">
+              <span>Scroll Down</span>
+              <div class="scroll-arrow"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- SLIP 2: Introducing the Bride & Groom + Walking Together Infographic -->
+      <section class="slip" data-slip="2">
+        <div class="card-frame">
+          <img src="assets/corner-ornament.png" alt="" class="corner top-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner top-right" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-right" />
+          <div class="card-inner">
+            <span class="slip-kicker">The Blessed Union</span>
+            <!-- Minimalist Infographic: Bride & Groom Walking Together -->
+            <div class="couple-infographic walking-scene">
+              <div class="couple-stage">
+                <div class="groom-container">
+                  <img src="./assets/groom.png" alt="Groom">
+                </div>
+<div class="bride-container">
+                  <img src="./assets/bride.png" alt="Bride">
+                </div>
+              </div>
+            </div>
+            <div class="person-block">
+              <p class="groom-name">Beloved & Only Daughter of</p>
+              <h2 class="parent-name">Late Syed Mazharuddin</h2>
+            </div>
+            <div class="weds-emblem">
+              <span class="line"></span>
+              <span class="weds-script">Weds</span>
+              <span class="line"></span>
+            </div>
+            <div class="person-block">
+              <h1 class="groom-name">Mohammad Riyaz Ahmed</h1>
+              <p class="relation-label">Beloved Son of</p>
+              <h3 class="parent-name">Mohammad Usman Ahmed</h3>
+            </div>
+            <div class="presence-bless">
+              <br />
+<br />
+<br />
+              <h3 class="bless-value">Your Presence & Blessings will make this occasion</h3>
+              <h3 class="bless-value">EVEN MORE SPECIAL</h3>
+            </div>
+<div class="celebrate">
+              <br />
+<br />
+<br />
+              <h3 class="bless-value">We look forward to celebrating this joyous occasion with you and your family</h3>
+            </div>
+
+          </div>
+        </div>
+      </section>
+      <!-- SLIP 3: Save The Date & Nikah Ceremony + Sitting Nikah Infographic -->
+      <section class="slip" data-slip="3">
+        <div class="card-frame">
+          <img src="assets/corner-ornament.png" alt="" class="corner top-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner top-right" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-right" />
+          <div class="card-inner">
+            <span class="slip-kicker">Save The Date</span>
+            <h2 class="event-title">Nikah Ceremony</h2>
+            <!-- Minimalist Infographic: Bride & Groom Seated Together (Nikah / Masnad) -->
+            <div class="couple-infographic walking-scene">
+              <div class="couple-seated-stage">
+                <div class="bride-seated-container">
+                  <img src="./assets/bride-seated.png" alt="Bride">
+                </div>
+                <div class="groom-seated-container">
+                  <img src="./assets/groom-seated.png" alt="Groom">
+                </div>
+              </div>
+            </div>
+            <div class="date-badge">
+              <span class="day-name">Thursday</span>
+              <div class="date-row">
+                <span class="date-num">21</span>
+                <div class="month-year">
+                  <span>January</span>
+                  <span>2027</span>
+                </div>
+              </div>
+            </div>
+            <div class="event-details">
+              <div class="detail-item">
+                <span class="detail-label">Timing</span>
+                <p class="detail-value">Baad Namaz-e-Asr</p>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Venue</span>
+                <p class="detail-value venue-name">Masjid-e-Quba</p>
+                <p class="detail-sub">Mehdipatnam, Hyderabad</p>
+              </div>
+            </div>
+            <a href="https://maps.app.goo.gl/zzcrVUZv7bkPUh5r8" target="_blank" rel="noopener noreferrer" class="map-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>View Mosque on Google Maps</span>
+            </a>
+          </div>
+        </div>
+      </section>
+      <!-- SLIP 4: Nikah Dinner -->
+      <section class="slip" data-slip="4">
+        <div class="card-frame">
+          <img src="assets/corner-ornament.png" alt="" class="corner top-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner top-right" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-right" />
+          <div class="card-inner">
+            <span class="slip-kicker">Celebration Feast</span>
+            <h2 class="event-title">Nikah Dinner</h2>
+            <div class="date-badge compact">
+              <span class="day-name">Thursday, 21st January 2027</span>
+            </div>
+            <img src="assets/divider.png" alt="" class="ornament-divider" />
+            <div class="event-details">
+              <div class="detail-item">
+                <span class="detail-label">Dinner Timing</span>
+                <p class="detail-value">9:00 PM Onwards</p>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Venue</span>
+                <p class="detail-value venue-name">Central Convention & ZN Banquets</p>
+                <p class="detail-sub">zoological park road, Nehru, Tad Bun, Hyderabad, Telangana 500064</p>
+              </div>
+            </div>
+            <a href="https://maps.app.goo.gl/95dN3Yt4dCqXLJ6v9" target="_blank" rel="noopener noreferrer" class="map-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>View Venue on Google Maps</span>
+            </a>
+          </div>
+        </div>
+      </section>
+      <!-- SLIP 5: Walima Reception + Holding Hands Together Infographic -->
+      <section class="slip" data-slip="5">
+        <div class="card-frame">
+          <img src="assets/corner-ornament.png" alt="" class="corner top-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner top-right" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-right" />
+          <div class="card-inner">
+            <span class="slip-kicker">Sunnah Reception</span>
+            <h2 class="event-title">Dawat-e-Walima</h2>
+            <!-- Minimalist Infographic: Couple Standing Side-by-Side Holding Hands -->
+            <div class="couple-infographic walking-scene">
+              <div class="couple-reception">
+                <div class="bride-container">
+                  <img src="./assets/Reception-Couple.png" alt="Bride">
+                </div>
+              </div>
+            </div>
+            <div class="date-badge compact">
+              <span class="day-name">Friday, 22nd January 2027</span>
+            </div>
+            <div class="event-details">
+              <div class="detail-item">
+                <span class="detail-label">Dinner Timing</span>
+                <p class="detail-value">9:00 PM Onwards</p>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Venue</span>
+                <p class="detail-value venue-name">King’s Pride Function Hall</p>
+                <p class="detail-sub">Kings Colony, Hyderabad, Shivarampally Jagir, Telangana 500052</p>
+              </div>
+            </div>
+            <a href="https://maps.app.goo.gl/udxsSkr5KWVTgoy88" target="_blank" rel="noopener noreferrer" class="map-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>View Venue on Google Maps</span>
+            </a>
+          </div>
+        </div>
+      </section>
+      <!-- SLIP 6: Closing, Dua & JazakAllah Khair -->
+      <section class="slip" data-slip="6">
+        <div class="card-frame">
+          <img src="assets/corner-ornament.png" alt="" class="corner top-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner top-right" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-left" />
+          <img src="assets/corner-ornament.png" alt="" class="corner bottom-right" />
+          <div class="card-inner">
+            <span class="slip-kicker">With Warm Regards</span>
+            <p class="closing-dua"> May Allah (SWT) bless this union with Barakah, Love, Mercy, Harmony and endless Happiness in this Life and the Hereafter. </p>
+            <img src="assets/divider.png" alt="" class="ornament-divider" />
+            <p class="arabic-jazakallah" lang="ar" dir="rtl">جَزَاكَ اللَّهُ خَيْرًا</p>
+            <p class="jazakallah-sub">JazakAllah Khair</p>
+            <p class="gift-note"> Your presence, duas, and blessings are the only gifts we desire. </p>
+<img src="assets/divider.png" alt="" class="ornament-divider" />            
+              <p class="arabic-ayah" lang="ar" dir="rtl"> بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+<p class="english-ayah"> &ldquo;May Allah bless you and bestow blessings upon you, and bring you together in harmony.&rdquo; </p><br />
+<div class="compliments-box">              
+<p class="compliments-title">With Best Compliments From</p>
+              <p class="compliments-names">Shaik Liyakat Hussain, Syed Tajuddin, Syed Habeebuddin & Syed Badruddin &amp; Family & Friends</p>
+            </div>
+            <button type="button" id="replay-curtain-btn" class="replay-btn"> Replay Cover </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
