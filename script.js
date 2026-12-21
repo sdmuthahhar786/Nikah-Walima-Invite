@@ -20,6 +20,82 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
+  /* =========================================
+     ONE CONTINUOUS BACKGROUND AUDIO TRACK
+     ========================================= */
+  const weddingAudio = document.getElementById("wedding-audio");
+  const audioToggle = document.getElementById("audio-toggle");
+  const audioIcon = document.getElementById("audio-icon");
+  let musicStarted = false;
+
+  function updateAudioButton() {
+    if (!weddingAudio || !audioToggle || !audioIcon) return;
+    const audible = !weddingAudio.paused && !weddingAudio.muted;
+    audioIcon.src = audible ? "assets/sound-on.png" : "assets/sound-off.png";
+    audioToggle.setAttribute("aria-label", audible ? "Mute music" : "Play music");
+    audioToggle.setAttribute("aria-pressed", String(!audible));
+    audioToggle.title = audible ? "Mute music" : "Play music";
+  }
+
+  // Call directly within the visitor's curtain-opening gesture.
+  function startWeddingMusic() {
+    if (!weddingAudio) return;
+    if (audioToggle) audioToggle.hidden = false;
+    if (musicStarted) return;
+    musicStarted = true;
+    weddingAudio.currentTime = 0;
+    weddingAudio.muted = false;
+    const attempt = weddingAudio.play();
+    if (attempt && typeof attempt.catch === "function") {
+      attempt.catch((error) => {
+        // The visitor can use the button if playback is blocked or fails.
+        console.warn("Music could not start:", error);
+        updateAudioButton();
+      });
+    }
+    updateAudioButton();
+  }
+
+  // Move the one control into whichever invitation card is visible.
+  function placeAudioButton(slip) {
+    if (!audioToggle || !slip) return;
+    const frame = slip.querySelector(".card-frame");
+    if (frame && audioToggle.parentElement !== frame) frame.appendChild(audioToggle);
+  }
+
+  function stopWeddingMusic() {
+    if (!weddingAudio) return;
+    weddingAudio.pause();
+    weddingAudio.currentTime = 0;
+    weddingAudio.muted = false;
+    musicStarted = false;
+    if (audioToggle) audioToggle.hidden = true;
+    updateAudioButton();
+  }
+
+  if (audioToggle && weddingAudio) {
+    audioToggle.addEventListener("click", () => {
+      if (weddingAudio.paused) {
+        weddingAudio.muted = false;
+        const attempt = weddingAudio.play();
+        if (attempt && typeof attempt.catch === "function") {
+          attempt.catch((error) => console.warn("Music playback failed:", error));
+        }
+      } else {
+        // Muting keeps the track advancing; unmuting resumes at the same point.
+        weddingAudio.muted = !weddingAudio.muted;
+      }
+      updateAudioButton();
+    });
+    weddingAudio.addEventListener("play", updateAudioButton);
+    weddingAudio.addEventListener("pause", updateAudioButton);
+    weddingAudio.addEventListener("volumechange", updateAudioButton);
+    weddingAudio.addEventListener("error", () => {
+      console.warn("Check that assets/wedding-music.mp3 exists and is playable.");
+      updateAudioButton();
+    });
+  }
+
   let isClosing = false;
   let lastOpenTime = 0;
   let lastCloseTime = 0;
@@ -51,6 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     }
     function playPage(slip) {
+    placeAudioButton(slip);
       if (slip.classList.contains("in-view")) return;
       resetPage(slip);
       slip.classList.add("in-view");
@@ -102,6 +179,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Start at the first page
     invitationContainer.scrollTop = 0;
 
+    // Put the control within the first card before showing the invitation.
+    placeAudioButton(slips[0]);
+    startWeddingMusic();
     // Open curtain
     curtainOverlay.classList.add("opened");
 
@@ -133,6 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     isClosing = true;
+    stopWeddingMusic();
 
     lastCloseTime = Date.now();
 

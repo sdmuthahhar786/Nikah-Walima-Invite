@@ -274,6 +274,14 @@
         </div>
       </section>
     </main>
+    <!-- One persistent background music player, independent of invitation slips -->
+    <audio id="wedding-audio" loop preload="auto">
+      <source src="assets/wedding-music.mp3" type="audio/mpeg">
+    </audio>
+    <button id="audio-toggle" class="audio-toggle" type="button"
+            aria-label="Mute music" aria-pressed="false" hidden>
+      <img id="audio-icon" src="assets/sound-on.png" alt="" aria-hidden="true">
+    </button>
     <script src="script.js"></script>
   </body>
 </html>

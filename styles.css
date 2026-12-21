@@ -1249,3 +1249,24 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .card-inner > .sequence-block.reveal-silk { clip-path: none !important; }
 }
+
+/* Music button is placed inside the active card's ornamental border. */
+.card-frame .audio-toggle {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 20;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--rose-gold);
+  border-radius: 50%;
+  background: rgba(255, 252, 247, 0.94);
+  box-shadow: 0 4px 12px rgba(92, 54, 60, 0.12);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.card-frame .audio-toggle[hidden] { display: none; }
+.card-frame .audio-toggle:focus-visible { outline: 2px solid var(--rose-gold-dark); outline-offset: 2px; }
+.card-frame #audio-icon { width: 23px; height: 23px; object-fit: contain; display: block; }
