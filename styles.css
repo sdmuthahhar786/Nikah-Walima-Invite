@@ -1,4 +1,5 @@
 :root {
+  --ceremony-heading-size: 2.2rem;
   --ivory-bg: #fdf9f3;
   --ivory-card: #fffcf7;
   --cream-panel: #f7efe5;
@@ -680,7 +681,7 @@ body {
 
 .event-title {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 2.1rem;
+  font-size: var(--ceremony-heading-size);
   font-weight: 700;
   color: var(--text-dark);
   margin-bottom: 0.4rem;
@@ -1387,7 +1388,7 @@ body:has(.invitation-container.visible) .page-progress { visibility: visible; }
 .slip[data-slip="2"] .slip-kicker,
 .slip[data-slip="6"] .slip-kicker {
   font-family: 'Pinyon Script', cursive;
-  font-size: 1.65rem;
+  font-size: var(--ceremony-heading-size);
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
@@ -1413,5 +1414,5 @@ body:has(.invitation-container.visible) .page-progress { visibility: visible; }
   letter-spacing: normal;
   text-transform: none;
 }
-.event-title { font-size: 2.8rem; line-height: 1.25; }
+.event-title { line-height: 1.25; }
 .slip[data-slip="2"] h1.groom-name { font-size: 2.45rem; line-height: 1.3; }
