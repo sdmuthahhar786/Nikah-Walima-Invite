@@ -201,6 +201,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function resetPage(slip) {
       const state = revealStates.get(slip);
       if (state && state.timer) clearTimeout(state.timer);
+      if (state && state.cueTimer) clearTimeout(state.cueTimer);
+      slip.classList.remove("cue-ready");
       revealStates.delete(slip);
       slip.classList.remove("in-view", "scene-active");
       slip.querySelectorAll(".sequence-block").forEach(block => block.classList.remove("sequence-visible"));
@@ -221,6 +223,9 @@ document.addEventListener("DOMContentLoaded", () => {
         state.timer = setTimeout(() => revealNext(slip), delay);
       } else {
         state.timer = null;
+        // Only show the arrow after the final content reveal settles.
+        state.cueTimer = setTimeout(() => slip.classList.add("cue-ready"),
+          reduceMotion.matches ? 0 : 950);
       }
       return true;
     }
@@ -230,7 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
       resetPage(slip);
       slip.classList.add("in-view");
       const blocks = Array.from(slip.querySelectorAll(".card-inner > .sequence-block"));
-      const state = { blocks, index: 0, timer: null, lastReveal: Date.now() };
+      const state = { blocks, index: 0, timer: null, cueTimer: null, lastReveal: Date.now() };
       revealStates.set(slip, state);
       state.timer = setTimeout(() => revealNext(slip), reduceMotion.matches ? 0 : 350);
       if (reduceMotion.matches) {
@@ -395,7 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       // Keep the last reveal on screen before changing pages.
-      if (Date.now() - state.lastReveal < 650) return;
+      if (Date.now() - state.lastReveal < 950) return;
     }
     if (direction < 0 && activeIndex === 0) {
       if (Date.now() - lastOpenTime > 1600) closeInvitation();

@@ -1361,3 +1361,13 @@ body:has(.invitation-container.visible) .page-progress { visibility: visible; }
 
 /* No page counter: the invitation is navigated by its staged reveals. */
 .page-progress { display: none !important; }
+
+/* Quiet continuation cue: slips 2–5 only, inside the ornamental frame. */
+.quiet-scroll-cue { position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%); z-index: 12; display: grid; place-items: center; width: 34px; height: 30px; pointer-events: none; opacity: .85; }
+.quiet-scroll-cue .scroll-arrow { display: block; margin-top: -5px; }
+@media (prefers-reduced-motion: reduce) { .quiet-scroll-cue .scroll-arrow { animation: none; } }
+
+/* Keep the continuation arrow hidden until the last timed reveal settles. */
+.quiet-scroll-cue { opacity: 0 !important; visibility: hidden; transition: opacity 500ms ease, visibility 0s linear 500ms; }
+.slip.cue-ready .quiet-scroll-cue { opacity: .85 !important; visibility: visible; transition: opacity 500ms ease; }
+@media (prefers-reduced-motion: reduce) { .slip.cue-ready .quiet-scroll-cue { transition: none; } }
