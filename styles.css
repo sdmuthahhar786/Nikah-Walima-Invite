@@ -1371,3 +1371,47 @@ body:has(.invitation-container.visible) .page-progress { visibility: visible; }
 .quiet-scroll-cue { opacity: 0 !important; visibility: hidden; transition: opacity 500ms ease, visibility 0s linear 500ms; }
 .slip.cue-ready .quiet-scroll-cue { opacity: .85 !important; visibility: visible; transition: opacity 500ms ease; }
 @media (prefers-reduced-motion: reduce) { .slip.cue-ready .quiet-scroll-cue { transition: none; } }
+/* Keep headings clear of the fixed countdown timer */
+.slip[data-slip="2"] .card-inner,
+.slip[data-slip="6"] .card-inner {
+  padding-top: 75px;
+}
+
+/* Extra breathing room for the headings */
+.slip[data-slip="2"] .slip-kicker,
+.slip[data-slip="6"] .slip-kicker {
+  margin-bottom: 14px;
+}
+/* Typography update: requested font assignments only. */
+/* Pinyon Script: elegant formal headings */
+.slip[data-slip="2"] .slip-kicker,
+.slip[data-slip="6"] .slip-kicker {
+  font-family: 'Pinyon Script', cursive;
+  font-size: 1.65rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Montserrat: modern sans-serif labels and navigation */
+.cover-subtitle,
+.tap-prompt,
+.slip[data-slip="3"] .slip-kicker,
+.slip[data-slip="4"] .slip-kicker,
+.slip[data-slip="5"] .slip-kicker,
+.detail-label,
+.map-btn {
+  font-family: 'Montserrat', sans-serif;
+}
+
+/* Great Vibes: decorative calligraphy for named elements */
+.weds-script,
+.slip[data-slip="2"] h1.groom-name,
+.event-title {
+  font-family: 'Great Vibes', cursive;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.event-title { font-size: 2.8rem; line-height: 1.25; }
+.slip[data-slip="2"] h1.groom-name { font-size: 2.45rem; line-height: 1.3; }

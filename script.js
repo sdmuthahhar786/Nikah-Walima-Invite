@@ -157,7 +157,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const anchor = countdownAnchor.getBoundingClientRect();
       const targetLeft = compact ? window.innerWidth / 2 : anchor.left + anchor.width / 2;
       const frameRect = permanentFrame ? permanentFrame.getBoundingClientRect() : null;
-      const targetTop = compact && frameRect ? frameRect.top + Math.max(22, Math.min(35, frameRect.height * .052)) : anchor.top + anchor.height / 2;
+      const targetTop = compact && frameRect
+  ? frameRect.top + 12 + countdown.offsetHeight / 2
+  : anchor.top + anchor.height / 2;
       if (!animate) countdown.classList.add("no-countdown-motion");
       countdown.style.left = `${targetLeft}px`;
       countdown.style.top = `${targetTop}px`;
