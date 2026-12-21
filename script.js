@@ -99,7 +99,81 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  let isClosing = false;
+    /* One real-time clock, fixed to the event's IST offset regardless of guest location. */
+    const countdown = document.getElementById("wedding-countdown");
+    const countdownAnchor = document.getElementById("countdown-anchor");
+    const permanentFrame = document.getElementById("permanent-frame");
+
+    let activeIndex = 0;
+    let changingPage = false;
+    let pageChangeTimer = null;
+    function syncPermanentFrame() {
+      if (!permanentFrame || !slips.length) return;
+      const rect = slips[0].querySelector(".card-frame").getBoundingClientRect();
+      permanentFrame.style.left = `${rect.left}px`;
+      permanentFrame.style.top = `${rect.top}px`;
+      permanentFrame.style.width = `${rect.width}px`;
+      permanentFrame.style.height = `${rect.height}px`;
+    }
+    function setPage(index, immediate = false) {
+      if (index < 0 || index >= slips.length || (changingPage && !immediate)) return;
+      if (index === activeIndex && !immediate) return;
+      if (pageChangeTimer) clearTimeout(pageChangeTimer);
+      changingPage = true;
+      const old = slips[activeIndex];
+      if (old) { old.classList.remove("page-active"); resetPage(old); }
+      activeIndex = index;
+      const next = slips[activeIndex];
+      next.classList.add("page-active");
+      placeAudioButton(next);
+      // The frame and countdown never move; the contents softly crossfade.
+      pageChangeTimer = setTimeout(() => {
+        playPage(next);
+        changingPage = false;
+      }, immediate ? 0 : 320);
+    }
+    const eventTime = Date.parse("2027-01-21T17:00:00+05:30");
+    function updateCountdown() {
+      if (!countdown) return;
+      const remaining = Math.max(0, eventTime - Date.now());
+      const seconds = Math.floor(remaining / 1000);
+      const values = {
+        days: Math.floor(seconds / 86400),
+        hours: Math.floor(seconds / 3600) % 24,
+        minutes: Math.floor(seconds / 60) % 60,
+        seconds: seconds % 60
+      };
+      Object.entries(values).forEach(([unit, value]) => {
+        const node = countdown.querySelector(`[data-count="${unit}"]`);
+        if (node) node.textContent = String(value).padStart(2, "0");
+      });
+      countdown.querySelector(".countdown-units").hidden = remaining === 0;
+      countdown.querySelector(".countdown-complete").hidden = remaining !== 0;
+    }
+    // The cover timer is anchored to the cover layout. After opening, its
+    // destination is fixed in the viewport and NEVER follows the scroll cards.
+    function positionCountdown(compact, animate = true) {
+      if (!countdown || !countdownAnchor) return;
+      const anchor = countdownAnchor.getBoundingClientRect();
+      const targetLeft = compact ? window.innerWidth / 2 : anchor.left + anchor.width / 2;
+      const frameRect = permanentFrame ? permanentFrame.getBoundingClientRect() : null;
+      const targetTop = compact && frameRect ? frameRect.top + Math.max(22, Math.min(35, frameRect.height * .052)) : anchor.top + anchor.height / 2;
+      if (!animate) countdown.classList.add("no-countdown-motion");
+      countdown.style.left = `${targetLeft}px`;
+      countdown.style.top = `${targetTop}px`;
+      countdown.classList.toggle("is-compact", compact);
+      if (!animate) requestAnimationFrame(() => {
+        requestAnimationFrame(() => countdown.classList.remove("no-countdown-motion"));
+      });
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+    positionCountdown(false, false);
+    window.addEventListener("resize", () => positionCountdown(curtainOverlay.classList.contains("opened"), false));
+    /* Refresh after fonts and card scaling have settled. */
+    window.addEventListener("load", () => positionCountdown(curtainOverlay.classList.contains("opened"), false));
+    if (document.fonts) document.fonts.ready.then(() => positionCountdown(curtainOverlay.classList.contains("opened"), false));
+    let isClosing = false;
   let lastOpenTime = 0;
   let lastCloseTime = 0;
   let closeTimer = null;
@@ -121,41 +195,47 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
     });
+    // Each scroll gesture reveals one more scheduled element if the page
+    // is still unfolding. The next page is unlocked only after every block.
+    const revealStates = new Map();
     function resetPage(slip) {
-      (pageTimers.get(slip) || []).forEach(clearTimeout);
-      pageTimers.delete(slip);
+      const state = revealStates.get(slip);
+      if (state && state.timer) clearTimeout(state.timer);
+      revealStates.delete(slip);
       slip.classList.remove("in-view", "scene-active");
-      slip.querySelectorAll(".sequence-block").forEach((block) =>
-        block.classList.remove("sequence-visible")
-      );
+      slip.querySelectorAll(".sequence-block").forEach(block => block.classList.remove("sequence-visible"));
+    }
+    function revealNext(slip) {
+      const state = revealStates.get(slip);
+      if (!state || state.index >= state.blocks.length) return false;
+      if (state.timer) clearTimeout(state.timer);
+      const block = state.blocks[state.index++];
+      block.classList.add("sequence-visible");
+      const scene = block.classList.contains("couple-infographic");
+      if (scene) slip.classList.add("scene-active");
+      state.lastReveal = Date.now();
+      if (state.index < state.blocks.length) {
+        const page = slip.dataset.slip;
+        const delay = reduceMotion.matches ? 0 : scene && ["2","3","5"].includes(page)
+          ? (page === "5" ? 2150 : page === "2" ? 3400 : 3250) : 850;
+        state.timer = setTimeout(() => revealNext(slip), delay);
+      } else {
+        state.timer = null;
+      }
+      return true;
     }
     function playPage(slip) {
-    placeAudioButton(slip);
+      placeAudioButton(slip);
       if (slip.classList.contains("in-view")) return;
       resetPage(slip);
       slip.classList.add("in-view");
       const blocks = Array.from(slip.querySelectorAll(".card-inner > .sequence-block"));
-      const timers = [];
-      pageTimers.set(slip, timers);
+      const state = { blocks, index: 0, timer: null, lastReveal: Date.now() };
+      revealStates.set(slip, state);
+      state.timer = setTimeout(() => revealNext(slip), reduceMotion.matches ? 0 : 350);
       if (reduceMotion.matches) {
-        blocks.forEach((block) => block.classList.add("sequence-visible"));
-        slip.classList.add("scene-active");
-        return;
+        while (revealNext(slip)) { /* show all immediately */ }
       }
-      let time = 350;
-      const page = slip.dataset.slip;
-      blocks.forEach((block) => {
-        const scene = block.classList.contains("couple-infographic");
-        timers.push(setTimeout(() => {
-          block.classList.add("sequence-visible");
-          if (scene) slip.classList.add("scene-active");
-        }, time));
-        if (scene && (page === "2" || page === "3" || page === "5")) {
-          time += page === "5" ? 2150 : page === "2" ? 3400 : 3250;
-        } else {
-          time += 850;
-        }
-      });
     }
 
   /* =========================================
@@ -185,7 +265,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Put the control within the first card before showing the invitation.
     placeAudioButton(slips[0]);
     startWeddingMusic();
-    // Open curtain
+      syncPermanentFrame();
+      positionCountdown(true);
+      // Open curtain
     curtainOverlay.classList.add("opened");
 
     // Show invitation
@@ -232,7 +314,8 @@ document.addEventListener("DOMContentLoaded", () => {
     invitationContainer.style.scrollBehavior =
       previousScrollBehavior;
 
-    // Close curtain
+      positionCountdown(false);
+      // Close curtain
     curtainOverlay.classList.remove("opened");
 
     // Hide invitation
@@ -295,156 +378,56 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* =========================================
-     SLIP SCROLL-REVEAL ANIMATIONS
+     FIXED-FRAME PAGE NAVIGATION
      ========================================= */
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-
-      entries.forEach((entry) => {
-
-        // Do not restart animations during closing
-        if (
-          isClosing ||
-          !curtainOverlay.classList.contains("opened")
-        ) {
-          return;
-        }
-
-        if (entry.isIntersecting) {
-
-          // Play animation
-          playPage(entry.target);
-
-        } else {
-
-          // Reset animation so it can replay
-          resetPage(entry.target);
-
-        }
-
-      });
-
-    },
-    {
-      root: invitationContainer,
-      threshold: 0.45
+  let lastNavigation = 0;
+  function navigate(direction) {
+    if (!curtainOverlay.classList.contains("opened") || isClosing || changingPage) return;
+    // Throttle trackpad micro-events so one deliberate gesture means one step.
+    if (Date.now() - lastNavigation < 400) return;
+    lastNavigation = Date.now();
+    if (direction > 0) {
+      const current = slips[activeIndex];
+      const state = revealStates.get(current);
+      if (!state) return;
+      if (state.index < state.blocks.length) {
+        revealNext(current);
+        return;
+      }
+      // Keep the last reveal on screen before changing pages.
+      if (Date.now() - state.lastReveal < 650) return;
     }
-  );
-
-  slips.forEach((slip) => {
-    observer.observe(slip);
+    if (direction < 0 && activeIndex === 0) {
+      if (Date.now() - lastOpenTime > 1600) closeInvitation();
+      return;
+    }
+    const target = activeIndex + direction;
+    if (target >= 0 && target < slips.length) setPage(target);
+  }
+  invitationContainer.addEventListener("wheel", event => {
+    if (Math.abs(event.deltaY) < 9) return;
+    event.preventDefault();
+    navigate(event.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+  let touchY = null;
+  invitationContainer.addEventListener("touchstart", event => {
+    if (event.touches.length) touchY = event.touches[0].clientY;
+  }, { passive: true });
+  invitationContainer.addEventListener("touchend", event => {
+    if (touchY === null || !event.changedTouches.length) return;
+    const delta = touchY - event.changedTouches[0].clientY;
+    touchY = null;
+    if (Math.abs(delta) > 45) navigate(delta > 0 ? 1 : -1);
+  }, { passive: true });
+  document.addEventListener("keydown", event => {
+    if (!curtainOverlay.classList.contains("opened")) return;
+    if (["ArrowDown", "PageDown", "ArrowRight"].includes(event.key)) {
+      event.preventDefault(); navigate(1);
+    } else if (["ArrowUp", "PageUp", "ArrowLeft"].includes(event.key)) {
+      event.preventDefault(); navigate(-1);
+    }
   });
-
-  /* =========================================
-     CLOSE ON EXTRA UPWARD SCROLL
-     DESKTOP / TRACKPAD
-     ========================================= */
-
-  invitationContainer.addEventListener(
-    "wheel",
-    (event) => {
-
-      const atFirstPage =
-        invitationContainer.scrollTop <= 2;
-
-      const scrollingUp =
-        event.deltaY < -8;
-
-      const curtainOpened =
-        curtainOverlay.classList.contains("opened");
-
-      const enoughTimeSinceOpening =
-        Date.now() - lastOpenTime > 1500;
-
-      const enoughTimeSinceClosing =
-        Date.now() - lastCloseTime > 1500;
-
-      if (
-        atFirstPage &&
-        scrollingUp &&
-        curtainOpened &&
-        !isClosing &&
-        enoughTimeSinceOpening &&
-        enoughTimeSinceClosing
-      ) {
-
-        event.preventDefault();
-
-        closeInvitation();
-
-      }
-
-    },
-    { passive: false }
-  );
-
-  /* =========================================
-     CLOSE ON MOBILE SWIPE DOWN
-     ========================================= */
-
-  let touchStartY = 0;
-  let touchStartedAtTop = false;
-
-  invitationContainer.addEventListener(
-    "touchstart",
-    (event) => {
-
-      if (!event.touches.length) return;
-
-      touchStartY =
-        event.touches[0].clientY;
-
-      touchStartedAtTop =
-        invitationContainer.scrollTop <= 2;
-
-    },
-    { passive: true }
-  );
-
-  invitationContainer.addEventListener(
-    "touchend",
-    (event) => {
-
-      if (!event.changedTouches.length) return;
-
-      const touchEndY =
-        event.changedTouches[0].clientY;
-
-      const swipeDownDistance =
-        touchEndY - touchStartY;
-
-      const atFirstPage =
-        invitationContainer.scrollTop <= 2;
-
-      const curtainOpened =
-        curtainOverlay.classList.contains("opened");
-
-      const enoughTimeSinceOpening =
-        Date.now() - lastOpenTime > 1500;
-
-      const enoughTimeSinceClosing =
-        Date.now() - lastCloseTime > 1500;
-
-      if (
-        touchStartedAtTop &&
-        atFirstPage &&
-        swipeDownDistance > 65 &&
-        curtainOpened &&
-        !isClosing &&
-        enoughTimeSinceOpening &&
-        enoughTimeSinceClosing
-      ) {
-
-        closeInvitation();
-
-      }
-
-      touchStartedAtTop = false;
-
-    },
-    { passive: true }
-  );
+  slips[0].classList.add("page-active");
 
   /* =========================================
      SUBTLE ROSE-GOLD SHIMMER PARTICLES
@@ -700,7 +683,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   });
 
-  // Initial fit
-  fitInvitationCards();
+    // Initial fit
+    fitInvitationCards();
+    positionCountdown(false, false);
 
 });

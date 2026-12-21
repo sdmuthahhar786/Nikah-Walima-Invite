@@ -35,11 +35,33 @@
           <span class="amp">&amp;</span>
           <br />Mohammad Riyaz Ahmed
         </p>
-        <div class="tap-prompt">
+          <div id="countdown-anchor" class="countdown-anchor" aria-hidden="true"></div>
+          <div class="tap-prompt">
           <span class="pulse-dot"></span>
           <span>Tap to Open Invitation</span>
         </div>
       </div>
+    </div>
+      <!-- One continuous countdown travels from cover to each invitation slip. -->
+      <div id="wedding-countdown" class="wedding-countdown" role="timer" aria-label="Time until Nikah, January 21 2027 at 5 PM India time">
+        <span class="countdown-heading">Until Our Nikah</span>
+        <span class="countdown-units">
+          <span class="countdown-unit"><strong data-count="days">00</strong><small>Days</small></span>
+          <span class="countdown-colon">:</span>
+          <span class="countdown-unit"><strong data-count="hours">00</strong><small>Hours</small></span>
+          <span class="countdown-colon">:</span>
+          <span class="countdown-unit"><strong data-count="minutes">00</strong><small>Mins</small></span>
+          <span class="countdown-colon">:</span>
+          <span class="countdown-unit"><strong data-count="seconds">00</strong><small>Secs</small></span>
+        </span>
+        <span class="countdown-complete" hidden>The Blessed Day Has Arrived</span>
+      </div>
+    <!-- One permanent ornamental frame; only the invitation content changes. -->
+    <div id="permanent-frame" class="permanent-frame" aria-hidden="true">
+      <img src="assets/corner-ornament.png" alt="" class="corner top-left" />
+      <img src="assets/corner-ornament.png" alt="" class="corner top-right" />
+      <img src="assets/corner-ornament.png" alt="" class="corner bottom-left" />
+      <img src="assets/corner-ornament.png" alt="" class="corner bottom-right" />
     </div>
     <!-- SCROLLABLE PORTRAIT INVITATION SLIPS -->
     <main id="invitation-container" class="invitation-container" aria-hidden="true">

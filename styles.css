@@ -1296,3 +1296,68 @@ body {
 .card-frame .audio-toggle.is-muted .audio-waves { display: none; }
 .card-frame .audio-toggle.is-muted .audio-off-waves { display: block; }
 @media (prefers-reduced-motion: reduce) { .card-frame .wave-bar { animation: none; } }
+
+/* ==================================================
+   PERSISTENT NIKAH COUNTDOWN - COVER TO ALL SIX SLIPS
+   ================================================== */
+.countdown-anchor { height: 96px; width: min(100%, 310px); margin: -0.5rem auto 0.75rem; }
+.wedding-countdown {
+  position: fixed; z-index: 110; left: 50%; top: 50%;
+  width: 294px; padding: 11px 16px 12px; border-radius: 16px;
+  border: 1px solid rgba(183,110,121,.45);
+  background: rgba(255,252,247,.97);
+  box-shadow: 0 8px 28px rgba(92,54,60,.15), inset 0 0 0 3px rgba(183,110,121,.05);
+  color: var(--rose-gold-dark); text-align: center; pointer-events: none;
+  transform: translate(-50%, -50%); transform-origin: center;
+  transition: left 1.35s cubic-bezier(.22,1,.36,1), top 1.35s cubic-bezier(.22,1,.36,1),
+    width 1.35s cubic-bezier(.22,1,.36,1), padding 1.35s cubic-bezier(.22,1,.36,1),
+    border-radius 1.35s cubic-bezier(.22,1,.36,1), box-shadow 1.35s ease;
+  font-variant-numeric: tabular-nums;
+}
+.countdown-heading { display: block; font-family: 'Cormorant Garamond',serif; font-size: 17px; font-weight: 600; letter-spacing: .055em; margin-bottom: 5px; }
+.countdown-units { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.countdown-unit { display: flex; flex-direction: column; align-items: center; min-width: 43px; }
+.countdown-unit strong { font-family: 'Cormorant Garamond',serif; font-size: 29px; font-weight: 700; line-height: 1; }
+.countdown-unit small { font-size: 8px; letter-spacing: .12em; text-transform: uppercase; margin-top: 3px; }
+.countdown-colon { font-family: 'Cormorant Garamond',serif; font-size: 24px; align-self: flex-start; line-height: 1; }
+.countdown-complete { font-family: 'Cormorant Garamond',serif; font-size: 17px; font-weight: 700; }
+.wedding-countdown.is-compact { width: 226px; padding: 5px 10px 6px; border-radius: 999px; box-shadow: 0 3px 12px rgba(92,54,60,.12); }
+.wedding-countdown.is-compact .countdown-heading { font-size: 10px; margin-bottom: 1px; letter-spacing: .12em; text-transform: uppercase; }
+.wedding-countdown.is-compact .countdown-units { gap: 4px; }
+.wedding-countdown.is-compact .countdown-unit { min-width: 32px; }
+.wedding-countdown.is-compact .countdown-unit strong { font-size: 17px; }
+.wedding-countdown.is-compact .countdown-unit small { font-size: 6px; margin-top: 1px; }
+.wedding-countdown.is-compact .countdown-colon { font-size: 15px; }
+.wedding-countdown.is-compact .countdown-complete { font-size: 12px; }
+@media (max-width: 480px) { .countdown-anchor { height: 91px; } .wedding-countdown:not(.is-compact) { width: min(280px, 82vw); } }
+@media (prefers-reduced-motion: reduce) { .wedding-countdown { transition: none !important; } }
+
+/* Version 2: a stationary floating capsule after the one-time cover transition. */
+.wedding-countdown.no-countdown-motion { transition: none !important; }
+
+@media (max-width: 480px) {
+  .wedding-countdown.is-compact { width: 210px; }
+  .wedding-countdown.is-compact .countdown-unit { min-width: 29px; }
+}
+
+/* ======================================================
+   SINGLE IMMOBILE FRAME / CROSSFADE PAGE PRESENTATION
+   ====================================================== */
+.invitation-container { position: fixed; inset: 0; height: 100dvh; overflow: hidden !important; scroll-snap-type: none !important; scroll-behavior: auto !important; }
+.invitation-container .slip { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 720ms ease, visibility 0s linear 720ms; scroll-snap-align: none; }
+.invitation-container .slip.page-active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 720ms ease; }
+.invitation-container .card-frame { border-color: transparent !important; background: transparent !important; background-image: none !important; box-shadow: none !important; }
+.invitation-container .card-frame::before, .invitation-container .card-frame > .corner { display: none !important; }
+.permanent-frame { position: fixed; z-index: 0; pointer-events: none; border: 2px solid var(--rose-gold); border-radius: 14px; background: #fffcf7 url("assets/paper-texture.png"); box-shadow: var(--shadow-soft); overflow: hidden; visibility: hidden; }
+.permanent-frame::before { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(183,110,121,.55); border-radius: 9px; }
+.permanent-frame .corner { width: 19%; height: auto; max-width: 90px; }
+body:has(.invitation-container.visible) .permanent-frame { visibility: visible; }
+.invitation-container { z-index: 1; }
+.curtain-overlay { z-index: 100; }
+.wedding-countdown { z-index: 110; }
+.page-progress { position: fixed; z-index: 15; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 5px 14px; background: rgba(255,252,247,.93); border: 1px solid rgba(183,110,121,.35); border-radius: 999px; color: var(--rose-gold-dark); font: 600 10px 'Montserrat',sans-serif; letter-spacing: .18em; visibility: hidden; pointer-events: none; }
+body:has(.invitation-container.visible) .page-progress { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .invitation-container .slip { transition: none !important; } }
+
+/* No page counter: the invitation is navigated by its staged reveals. */
+.page-progress { display: none !important; }
