@@ -1269,4 +1269,30 @@ body {
 }
 .card-frame .audio-toggle[hidden] { display: none; }
 .card-frame .audio-toggle:focus-visible { outline: 2px solid var(--rose-gold-dark); outline-offset: 2px; }
-.card-frame #audio-icon { width: 23px; height: 23px; object-fit: contain; display: block; }
+/* Animated rose-gold sound equalizer for the playing state. */
+.card-frame .audio-waves { width: 25px; height: 25px; overflow: visible; fill: none; stroke: var(--rose-gold-dark); stroke-width: 2.6; stroke-linecap: round; }
+.card-frame .wave-bar { transform-box: fill-box; transform-origin: center; animation: musicWave 0.95s ease-in-out infinite alternate; }
+.card-frame .wave-1 { animation-delay: -0.5s; }
+.card-frame .wave-2 { animation-delay: -0.2s; }
+.card-frame .wave-3 { animation-delay: -0.7s; }
+.card-frame .wave-4 { animation-delay: -0.35s; }
+.card-frame .wave-5 { animation-delay: -0.6s; }
+@keyframes musicWave { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+.card-frame .audio-off-waves {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: var(--rose-gold-dark);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.card-frame .audio-off-waves .mute-slash {
+  stroke-width: 3;
+  stroke: var(--rose-gold);
+}
+/* Parent state controls both SVGs, including in mobile Safari. */
+.card-frame .audio-toggle .audio-waves { display: block; }
+.card-frame .audio-toggle .audio-off-waves { display: none; }
+.card-frame .audio-toggle.is-muted .audio-waves { display: none; }
+.card-frame .audio-toggle.is-muted .audio-off-waves { display: block; }
+@media (prefers-reduced-motion: reduce) { .card-frame .wave-bar { animation: none; } }

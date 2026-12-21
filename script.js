@@ -25,13 +25,16 @@ document.addEventListener("DOMContentLoaded", () => {
      ========================================= */
   const weddingAudio = document.getElementById("wedding-audio");
   const audioToggle = document.getElementById("audio-toggle");
-  const audioIcon = document.getElementById("audio-icon");
+  const audioWaves = document.getElementById("audio-waves");
+  const audioOffIcon = document.getElementById("audio-off-icon");
   let musicStarted = false;
 
   function updateAudioButton() {
-    if (!weddingAudio || !audioToggle || !audioIcon) return;
+    if (!weddingAudio || !audioToggle || !audioWaves || !audioOffIcon) return;
     const audible = !weddingAudio.paused && !weddingAudio.muted;
-    audioIcon.src = audible ? "assets/sound-on.png" : "assets/sound-off.png";
+    // Toggle a class on the HTML button, not `hidden` on SVG elements.
+    // Some browsers do not reliably reflect SVGElement.hidden.
+    audioToggle.classList.toggle("is-muted", !audible);
     audioToggle.setAttribute("aria-label", audible ? "Mute music" : "Play music");
     audioToggle.setAttribute("aria-pressed", String(!audible));
     audioToggle.title = audible ? "Mute music" : "Play music";
