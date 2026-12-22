@@ -266,7 +266,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     lastOpenTime = Date.now();
 
-    // Start at the first page
+      // Start at the first page, including after replay.
+      slips.forEach((slip, index) => slip.classList.toggle("page-active", index === 0));
+      activeIndex = 0;
+      changingPage = false;
+      if (pageChangeTimer) clearTimeout(pageChangeTimer);
     invitationContainer.scrollTop = 0;
 
     // Put the control within the first card before showing the invitation.
@@ -304,7 +308,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    isClosing = true;
+      isClosing = true;
+      if (pageChangeTimer) clearTimeout(pageChangeTimer);
+      changingPage = false;
     stopWeddingMusic();
 
     lastCloseTime = Date.now();
@@ -387,29 +393,41 @@ document.addEventListener("DOMContentLoaded", () => {
   /* =========================================
      FIXED-FRAME PAGE NAVIGATION
      ========================================= */
+  // Click/tap reveals the next item, but never changes pages.
+  invitationContainer.addEventListener("click", (event) => {
+    if (!curtainOverlay.classList.contains("opened") || isClosing || changingPage) return;
+    if (event.target.closest("button, a, input, select, textarea, [role='button']")) return;
+    const state = revealStates.get(slips[activeIndex]);
+    if (state && state.index < state.blocks.length) revealNext(slips[activeIndex]);
+  });
+
   let lastNavigation = 0;
   function navigate(direction) {
     if (!curtainOverlay.classList.contains("opened") || isClosing || changingPage) return;
-    // Throttle trackpad micro-events so one deliberate gesture means one step.
     if (Date.now() - lastNavigation < 400) return;
-    lastNavigation = Date.now();
+    const current = slips[activeIndex];
+    const state = revealStates.get(current);
+    if (!state) return;
+
     if (direction > 0) {
-      const current = slips[activeIndex];
-      const state = revealStates.get(current);
-      if (!state) return;
       if (state.index < state.blocks.length) {
+        lastNavigation = Date.now();
         revealNext(current);
         return;
       }
-      // Keep the last reveal on screen before changing pages.
+      // Keep the original final-reveal settling time.
       if (Date.now() - state.lastReveal < 950) return;
     }
     if (direction < 0 && activeIndex === 0) {
+      lastNavigation = Date.now();
       if (Date.now() - lastOpenTime > 1600) closeInvitation();
       return;
     }
     const target = activeIndex + direction;
-    if (target >= 0 && target < slips.length) setPage(target);
+    if (target >= 0 && target < slips.length) {
+      lastNavigation = Date.now();
+      setPage(target);
+    }
   }
   invitationContainer.addEventListener("wheel", event => {
     if (Math.abs(event.deltaY) < 9) return;
