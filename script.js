@@ -182,6 +182,63 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* Per-page animation scheduler. Timers are cancelled when a page exits. */
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const TIMING = {
+    cover: 3,
+    pages: [
+      { duration: 18, blocks: [
+        {name:"Arabic Bismillah",at:1.5},
+        {name:"Bismillah translation",at:3.5},
+        {name:"Upper divider",at:5.0},
+        {name:"Quran verse, translation and citation",at:6.5,parts:[{selector:".arabic-ayah",at:6.5},{selector:".english-ayah",at:9.0},{selector:"cite",at:11.5}]},
+        {name:"Lower divider",at:13.0},
+        {name:"Formal invitation paragraph",at:15.5}
+      ]},
+      { duration: 15, blocks: [
+        {name:"The Blessed Union heading",at:0.5},
+        {name:"Walking couple image animation",at:1.5},
+        {name:"Bride family details",at:5.0},
+        {name:"Weds emblem",at:6.5},
+        {name:"Groom family details",at:8.0},
+        {name:"Presence and blessings",at:10.0},
+        {name:"Celebration message",at:12.0}
+      ]},
+      { duration: 12, blocks: [
+        {name:"Save The Date",at:0.5},
+        {name:"Nikah Ceremony heading",at:2.0},
+        {name:"Seated couple image animation",at:3.5},
+        {name:"Nikah date",at:7.0},
+        {name:"Nikah time and venue",at:9.0}
+      ]},
+      { duration: 9, blocks: [
+        {name:"Celebration Feast heading",at:0.5},
+        {name:"Dinner Follows heading",at:2.0},
+        {name:"Dinner date",at:3.5},
+        {name:"Divider",at:4.5},
+        {name:"Dinner time and venue",at:6.5}
+      ]},
+      { duration: 11, blocks: [
+        {name:"Sunnah Reception heading",at:0.5},
+        {name:"Dawat-e-Walima heading",at:2.0},
+        {name:"Reception couple image animation",at:4.0},
+        {name:"Walima date",at:6.0},
+        {name:"Walima time and venue",at:8.0}
+      ]},
+      { duration: 13, blocks: [
+        {name:"With Warm Regards",at:0.5},
+        {name:"Arabic JazakAllah",at:1.5},
+        {name:"JazakAllah Khair",at:1.5},
+        {name:"Upper divider",at:2.5},
+        {name:"Spacing 1",at:2.5},
+        {name:"Gifts and blessings note",at:3.5},
+        {name:"Lower divider",at:5.5},
+        {name:"Arabic closing Dua",at:7.0},
+        {name:"English closing Dua",at:9.0},
+        {name:"Spacing 2",at:9.0},
+        {name:"Compliments",at:10.5}
+      ]}
+    ]
+  };
+    // Only the block offsets are used. Page durations never trigger navigation.
     const pageTimers = new Map();
     slips.forEach((slip) => {
       const inner = slip.querySelector(".card-inner");
@@ -197,37 +254,60 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
     });
-    // Each scroll gesture reveals one more scheduled element if the page
-    // is still unfolding. The next page is unlocked only after every block.
+    // Manual clicks/scrolls reveal immediately. Automatic reveals follow the
+    // absolute offsets from the start of the currently active page.
     const revealStates = new Map();
     function resetPage(slip) {
       const state = revealStates.get(slip);
-      if (state && state.timer) clearTimeout(state.timer);
-      if (state && state.cueTimer) clearTimeout(state.cueTimer);
+      if (state) {
+        if (state.timer !== null) clearTimeout(state.timer);
+        if (state.cueTimer !== null) clearTimeout(state.cueTimer);
+        state.partTimers.forEach(clearTimeout);
+      }
       slip.classList.remove("cue-ready");
       revealStates.delete(slip);
       slip.classList.remove("in-view", "scene-active");
       slip.querySelectorAll(".sequence-block").forEach(block => block.classList.remove("sequence-visible"));
+      slip.querySelectorAll(".ayah-part-visible").forEach(el => el.classList.remove("ayah-part-visible"));
     }
-    function revealNext(slip) {
+    function scheduleNext(slip) {
+      const state = revealStates.get(slip);
+      if (!state || state.index >= state.blocks.length) return;
+      const entry = state.schedule.blocks[state.index];
+      const at = entry ? entry.at * 1000 : state.index * 850;
+      const remaining = Math.max(0, at - (Date.now() - state.startedAt));
+      state.timer = setTimeout(() => revealNext(slip), reduceMotion.matches ? 0 : remaining);
+    }
+    function revealNext(slip, manual = false) {
       const state = revealStates.get(slip);
       if (!state || state.index >= state.blocks.length) return false;
-      if (state.timer) clearTimeout(state.timer);
-      const block = state.blocks[state.index++];
+      if (state.timer !== null) clearTimeout(state.timer);
+      state.timer = null;
+      const i = state.index++;
+      const block = state.blocks[i];
+      const entry = state.schedule.blocks[i];
       block.classList.add("sequence-visible");
-      const scene = block.classList.contains("couple-infographic");
-      if (scene) slip.classList.add("scene-active");
+      if (block.classList.contains("couple-infographic")) slip.classList.add("scene-active");
+      // Preserve the staggered Quran verse parts from the new timing script.
+      if (entry && entry.parts) entry.parts.forEach(part => {
+        const element = block.querySelector(part.selector);
+        if (!element) return;
+        if (reduceMotion.matches) {
+          element.classList.add("ayah-part-visible");
+        } else {
+          const remaining = Math.max(0, part.at * 1000 - (Date.now() - state.startedAt));
+          state.partTimers.push(setTimeout(() => {
+            if (revealStates.get(slip) === state) element.classList.add("ayah-part-visible");
+          }, remaining));
+        }
+      });
       state.lastReveal = Date.now();
       if (state.index < state.blocks.length) {
-        const page = slip.dataset.slip;
-        const delay = reduceMotion.matches ? 0 : scene && ["2","3","5"].includes(page)
-          ? (page === "5" ? 2150 : page === "2" ? 3400 : 3250) : 850;
-        state.timer = setTimeout(() => revealNext(slip), delay);
+        scheduleNext(slip);
       } else {
-        state.timer = null;
-        // Only show the arrow after the final content reveal settles.
-        state.cueTimer = setTimeout(() => slip.classList.add("cue-ready"),
-          reduceMotion.matches ? 0 : 950);
+        state.cueTimer = setTimeout(() => {
+          if (revealStates.get(slip) === state) slip.classList.add("cue-ready");
+        }, reduceMotion.matches ? 0 : 950);
       }
       return true;
     }
@@ -237,15 +317,21 @@ document.addEventListener("DOMContentLoaded", () => {
       resetPage(slip);
       slip.classList.add("in-view");
       const blocks = Array.from(slip.querySelectorAll(".card-inner > .sequence-block"));
-      const state = { blocks, index: 0, timer: null, cueTimer: null, lastReveal: Date.now() };
+      const pageIndex = Array.from(slips).indexOf(slip);
+      const schedule = TIMING.pages[pageIndex] || { blocks: [] };
+      if (schedule.blocks.length !== blocks.length) {
+        console.warn(`Page ${pageIndex + 1}: ${blocks.length} HTML blocks, ${schedule.blocks.length} timing entries. Check alignment.`);
+      }
+      const state = { blocks, schedule, index: 0, timer: null, cueTimer: null,
+        partTimers: [], startedAt: Date.now(), lastReveal: Date.now() };
       revealStates.set(slip, state);
-      state.timer = setTimeout(() => revealNext(slip), reduceMotion.matches ? 0 : 350);
       if (reduceMotion.matches) {
-        while (revealNext(slip)) { /* show all immediately */ }
+        while (revealNext(slip)) { /* reveal immediately */ }
+      } else {
+        scheduleNext(slip);
       }
     }
-
-  /* =========================================
+/* =========================================
      OPEN INVITATION
      ========================================= */
 
