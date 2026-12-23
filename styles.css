@@ -1416,3 +1416,21 @@ body:has(.invitation-container.visible) .page-progress { visibility: visible; }
 }
 .event-title { line-height: 1.25; }
 .slip[data-slip="2"] h1.groom-name { font-size: 2.45rem; line-height: 1.3; }
+
+/* R & J: soft date under the cover seal */
+.cover-date { display:flex;flex-direction:column;align-items:center;gap:2px;margin:-.75rem auto 1rem;color:var(--rose-gold-dark);font-family:'Cormorant Garamond',serif;line-height:1.1; }
+.cover-date span {font:500 .61rem 'Montserrat',sans-serif;letter-spacing:.23em;}
+.cover-date strong {font-size:1.28rem;font-weight:600;}
+/* Stationary, nearly invisible floral R & J impressions in the actual paper layer. */
+.rj-paper-watermarks {position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.rj-paper-mark {position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:url('assets/rj-floral-watermark.png') center/contain no-repeat;opacity:.04;transform:translate(-50%,-50%) rotate(var(--r));}
+.slip .card-frame {isolation:isolate;}
+.slip .card-inner {position:relative;z-index:2;}
+/* Position the paper motifs within the permanent ivory frame, not outside its border. */
+.rj-paper-watermarks {left:50%;top:50%;width:440px;height:820px;inset:auto;transform:translate(-50%,-50%);}
+
+/* Visibility and stacking correction: motifs must sit on the paper, beneath text and images. */
+.slip .card-frame > .rj-paper-watermarks {position:absolute;inset:0;width:100%;height:100%;left:0;top:0;transform:none !important;z-index:1;overflow:hidden;pointer-events:none;}
+.slip .card-frame > .rj-paper-watermarks .rj-paper-mark {opacity:.18;}
+.slip .card-frame > .card-inner {z-index:2;}
+.cover-centerpiece .cover-date {display:flex;visibility:visible;opacity:1;position:relative;z-index:103;margin:-.6rem auto .95rem;}
