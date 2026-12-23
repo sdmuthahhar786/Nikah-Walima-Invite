@@ -1431,6 +1431,6 @@ body:has(.invitation-container.visible) .page-progress { visibility: visible; }
 
 /* Visibility and stacking correction: motifs must sit on the paper, beneath text and images. */
 .slip .card-frame > .rj-paper-watermarks {position:absolute;inset:0;width:100%;height:100%;left:0;top:0;transform:none !important;z-index:1;overflow:hidden;pointer-events:none;}
-.slip .card-frame > .rj-paper-watermarks .rj-paper-mark {opacity:.18;}
+.slip .card-frame > .rj-paper-watermarks .rj-paper-mark {opacity:.25;}
 .slip .card-frame > .card-inner {z-index:2;}
 .cover-centerpiece .cover-date {display:flex;visibility:visible;opacity:1;position:relative;z-index:103;margin:-.6rem auto .95rem;}
