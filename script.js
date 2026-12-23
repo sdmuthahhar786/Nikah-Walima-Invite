@@ -484,7 +484,7 @@ document.addEventListener("DOMContentLoaded", () => {
       resizeCanvas();
 
       // Create shimmer particles
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < 85; i++) {
 
         particles.push({
 
